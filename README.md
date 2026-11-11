@@ -1,6 +1,6 @@
 ## My system: <DangalLumina: Academic Honors Evaluator>
 
-**Developer:** <Jemloyd Perez> (<BSIT 3B>)
+**Developer:** <Jemloyd Perez> (BSIT 3B)
 
 ### The problem in my own words
 The LCC Registrar has difficulty computing students' General Weighted Average (GWA) manually and determining who qualifies for Latin honors before graduation. Students may discover too late that a low grade disqualifies them from receiving honors. DangalLumina will automate GWA computation, evaluate honors eligibility, and provide clear reasons when a student does not qualify.
@@ -8,8 +8,8 @@ The LCC Registrar has difficulty computing students' General Weighted Average (G
 ### Roles
 | Role | What they can do |
 | --- | --- |
-| <Registrar> | Manage student records, add, view, update, and delete grades, and manage honors criteria. View students' GWA and honors eligibility. |
-| <Student> | Log in and view only their own grades, GWA, and Latin honors eligibility. Cannot edit grades or student records. |
+| <Role 1> Registrar | Manage student records, add, view, update, and delete grades, and manage honors criteria. View students' GWA and honors eligibility. |
+| <Role 2> Student | Log in and view only their own grades, GWA, and Latin honors eligibility. Cannot edit grades or student records. |
 
 ### Resources (my database tables)
 | Resource | Fields |
