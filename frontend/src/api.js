@@ -1,23 +1,20 @@
-// One place for all calls to your PHP API.
-// ALWAYS use relative paths that start with /api/ so the same code works:
-//   - locally   (Vite forwards /api to XAMPP, see vite.config.js)
-//   - staging   (https://<you>-dev.aws-deployhost.online/api/...)
-//   - production(https://<you>.aws-deployhost.online/api/...)
-// Never hard-code http://localhost/... in your React code.
+const BASE = "/api";
 
-async function request(path, options = {}) {
-  const res = await fetch(`/api/${path}`, {
-    headers: { 'Content-Type': 'application/json' },
-    ...options,
-  })
-  const data = await res.json().catch(() => ({}))
-  if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`)
-  return data
-}
+export async function api(path, { method = "GET", body } = {}) {
+  const res = await fetch(`${BASE}/${path}`, {
+    method,
+    headers: {
+      "Content-Type": "application/json",
+    },
+    credentials: "include",
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
 
-export const api = {
-  get: (path) => request(path),
-  post: (path, body) => request(path, { method: 'POST', body: JSON.stringify(body) }),
-  put: (path, body) => request(path, { method: 'PUT', body: JSON.stringify(body) }),
-  del: (path) => request(path, { method: 'DELETE' }),
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const error = new Error(data.error || `Request failed (${res.status})`);
+    error.status = res.status;
+    throw error;
+  }
+  return data;
 }

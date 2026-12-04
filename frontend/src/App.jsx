@@ -1,84 +1,98 @@
-import { useEffect, useState } from 'react'
-import { api } from './api.js'
+import { useEffect, useState } from "react";
+import Login from "./components/Login.jsx";
+import Register from "./components/Register.jsx";
+import Layout from "./components/Layout.jsx";
+import Evaluation from "./pages/Evaluation.jsx";
+import Grades from "./pages/Grades.jsx";
+import HonorsCriteria from "./pages/HonorsCriteria.jsx";
+import Students from "./pages/Students.jsx";
+import { api } from "./api.js";
 
-// Example feature: Notes (Create, Read, Update, Delete).
-// Replace this with your own system, but keep the pattern:
-// React component -> api.js -> /api/<file>.php -> MySQL
+const PAGES = {
+  students: Students,
+  grades: Grades,
+  honors_criteria: HonorsCriteria,
+  evaluation: Evaluation,
+};
 
-const isStaging = window.location.hostname.includes('-dev.')
+const ROLE_PAGES = {
+  registrar: ["students", "grades", "honors_criteria", "evaluation"],
+  student: ["grades", "evaluation"],
+};
 
 export default function App() {
-  const [notes, setNotes] = useState([])
-  const [title, setTitle] = useState('')
-  const [editing, setEditing] = useState(null)   // { id, title }
-  const [error, setError] = useState('')
-  const [loading, setLoading] = useState(true)
+  const [user, setUser] = useState(null);
+  const [page, setPage] = useState(null);
+  const [checkingSession, setCheckingSession] = useState(true);
+  const [showRegistration, setShowRegistration] = useState(false);
+  const [authError, setAuthError] = useState("");
+  const [actionError, setActionError] = useState("");
 
-  async function load() {
+  useEffect(() => {
+    let active = true;
+    api("auth.php")
+      .then(({ user: sessionUser }) => {
+        if (!active) return;
+        setUser(sessionUser);
+        setPage(ROLE_PAGES[sessionUser.role]?.[0] ?? null);
+      })
+      .catch((error) => {
+        if (active && error.status !== 401) setAuthError(error.message);
+      })
+      .finally(() => {
+        if (active) setCheckingSession(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  function handleLogin(sessionUser) {
+    setUser(sessionUser);
+    setPage(ROLE_PAGES[sessionUser.role]?.[0] ?? null);
+    setAuthError("");
+    setActionError("");
+  }
+
+  async function logout() {
+    setActionError("");
     try {
-      setError('')
-      setNotes(await api.get('notes.php'))
-    } catch (e) {
-      setError(e.message)
-    } finally {
-      setLoading(false)
+      await api("auth.php", { method: "DELETE" });
+      setUser(null);
+      setPage(null);
+    } catch (error) {
+      setActionError(error.message);
     }
   }
-  useEffect(() => { load() }, [])
 
-  async function add(e) {
-    e.preventDefault()
-    if (!title.trim()) return
-    try { await api.post('notes.php', { title }); setTitle(''); load() }
-    catch (e) { setError(e.message) }
+  if (checkingSession) {
+    return <main className="loading-screen">Checking your session…</main>;
   }
-  async function save(e) {
-    e.preventDefault()
-    try { await api.put(`notes.php?id=${editing.id}`, { title: editing.title }); setEditing(null); load() }
-    catch (e) { setError(e.message) }
+  if (!user) {
+    return showRegistration
+      ? <Register onLogin={handleLogin} onBackToLogin={() => setShowRegistration(false)} />
+      : <Login onLogin={handleLogin} onRegister={() => setShowRegistration(true)} initialError={authError} />;
   }
-  async function remove(id) {
-    if (!confirm('Delete this note?')) return
-    try { await api.del(`notes.php?id=${id}`); load() }
-    catch (e) { setError(e.message) }
+
+  const allowedPages = ROLE_PAGES[user.role] ?? [];
+  const currentPage = allowedPages.includes(page) ? page : allowedPages[0];
+  const CurrentPage = PAGES[currentPage];
+
+  if (!CurrentPage) {
+    return <main className="loading-screen">This account has no assigned dashboard.</main>;
   }
 
   return (
-    <main className="wrap">
-      {isStaging && <div className="staging">STAGING: this is your dev branch, not the released version</div>}
-      <h1>IT304 Project Template</h1>
-      <p className="muted">React frontend → PHP API → MySQL. Replace this page with your own system.</p>
-
-      <form onSubmit={add} className="row">
-        <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="New note…" maxLength={200} />
-        <button>Add</button>
-      </form>
-
-      {error && <p className="error">⚠ {error}</p>}
-      {loading ? <p className="muted">Loading…</p> : (
-        <ul className="list">
-          {notes.map((n) => (
-            <li key={n.id}>
-              {editing?.id === n.id ? (
-                <form onSubmit={save} className="row">
-                  <input value={editing.title} onChange={(e) => setEditing({ ...editing, title: e.target.value })} autoFocus />
-                  <button>Save</button>
-                  <button type="button" className="ghost" onClick={() => setEditing(null)}>Cancel</button>
-                </form>
-              ) : (
-                <>
-                  <span>{n.title}</span>
-                  <span className="actions">
-                    <button className="ghost" onClick={() => setEditing({ id: n.id, title: n.title })}>Edit</button>
-                    <button className="ghost danger" onClick={() => remove(n.id)}>Delete</button>
-                  </span>
-                </>
-              )}
-            </li>
-          ))}
-          {notes.length === 0 && <li className="muted">No notes yet.</li>}
-        </ul>
-      )}
-    </main>
-  )
+    <Layout
+      user={user}
+      page={currentPage}
+      allowedPages={allowedPages}
+      onNavigate={setPage}
+      onLogout={logout}
+      error={actionError}
+    >
+      <CurrentPage user={user} />
+    </Layout>
+  );
 }
