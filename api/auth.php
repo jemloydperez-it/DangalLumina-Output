@@ -8,15 +8,8 @@ switch ($_SERVER['REQUEST_METHOD']) {
         $identifier = trim((string)($in['identifier'] ?? $in['email'] ?? $in['username'] ?? ''));
         $emailIdentifier = strtolower($identifier);
         $password = (string)($in['password'] ?? '');
-        $requestedRole = strtolower(trim((string)($in['role'] ?? '')));
-        if ($requestedRole === 'registrar') {
-            $requestedRole = 'admin';
-        }
-        if (!in_array($requestedRole, ['', 'student', 'admin'], true)) {
-            json_response(422, ['error' => 'Invalid account type.']);
-        }
         if ($identifier === '' || $password === '') {
-            json_response(422, ['error' => 'Email or student number and password are required.']);
+            json_response(422, ['error' => 'Email and password are required.']);
         }
 
         $cfg = config();
@@ -27,8 +20,7 @@ switch ($_SERVER['REQUEST_METHOD']) {
             $registrarPasswordHash = $environmentHash === false ? '' : $environmentHash;
         }
 
-        $isAdmin = $requestedRole === 'admin'
-            || ($requestedRole === '' && $emailIdentifier === strtolower($registrarEmail));
+        $isAdmin = $emailIdentifier === strtolower($registrarEmail);
 
         if ($isAdmin) {
             if ($emailIdentifier !== strtolower($registrarEmail)) {
@@ -47,22 +39,23 @@ switch ($_SERVER['REQUEST_METHOD']) {
             ];
         } else {
             $stmt = db()->prepare(
-                'SELECT student_id, student_number, first_name, last_name, email, password, role, is_active
-                 FROM students
-                 WHERE (LOWER(email) = ? OR student_number = ?) AND role = ?'
+                'SELECT s.student_id, s.student_number, s.first_name, s.last_name, s.email,
+                        u.password_hash, u.role
+                 FROM users u
+                 INNER JOIN students s ON s.student_id = u.student_id
+                 WHERE LOWER(s.email) = ? AND u.role = ?'
             );
-            $stmt->execute([$emailIdentifier, $identifier, 'student']);
+            $stmt->execute([$emailIdentifier, 'student']);
             $row = $stmt->fetch();
 
             if (
                 !$row
-                || !(int)$row['is_active']
-                || !is_string($row['password'])
-                || !password_verify($password, $row['password'])
+                || !is_string($row['password_hash'])
+                || !password_verify($password, $row['password_hash'])
             ) {
                 json_response(401, ['error' => 'Email or password is incorrect.']);
             }
-            unset($row['password'], $row['is_active']);
+            unset($row['password_hash']);
             $row['student_id'] = (int)$row['student_id'];
         }
 

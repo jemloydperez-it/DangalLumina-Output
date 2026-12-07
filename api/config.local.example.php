@@ -7,5 +7,5 @@ return [
     'db_pass'         => '',
     'frontend_origin' => 'http://localhost:5173',
     // Demo password: password123. Replace this hash before deploying.
-    'registrar_password_hash' => '$2y$10$nPiuMzqWczdM7ra92dlZIenxXMYeFsGixbN26sfLFeQc6unAU7JwO',
+    'registrar_password_hash' => '$2y$10$P1a2ePfQTk8yIRujC6WC3eiNm4h/o7WPJLkpm3il0n9yG.Ka6R0T.',
 ];

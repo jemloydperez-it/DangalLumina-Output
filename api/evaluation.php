@@ -24,9 +24,12 @@ $g = $pdo->prepare('SELECT subject, units, grade FROM grades WHERE student_id = 
 $g->execute([$studentId]);
 $grades = $g->fetchAll();
 
-$criteria = $pdo->query(
-    'SELECT honor_name, minimum_gwa, maximum_gwa, lowest_grade_allowed FROM honors_criteria'
-)->fetchAll();
+$criteriaStmt = $pdo->prepare(
+    'SELECT honor_name, minimum_gwa, maximum_gwa, lowest_grade_allowed
+     FROM honors_criteria WHERE status = ? ORDER BY minimum_gwa'
+);
+$criteriaStmt->execute(['active']);
+$criteria = $criteriaStmt->fetchAll();
 
 json_response(200, [
     'student'    => $student,

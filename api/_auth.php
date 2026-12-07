@@ -30,15 +30,6 @@ function require_login(): array {
     if (!is_array($user) || !isset($user['student_id'], $user['role'])) {
         json_response(401, ['error' => 'Login required.']);
     }
-    if ($user['role'] === 'student') {
-        $stmt = db()->prepare('SELECT is_active FROM students WHERE student_id = ?');
-        $stmt->execute([(int)$user['student_id']]);
-        if (!(int)$stmt->fetchColumn()) {
-            $_SESSION = [];
-            session_destroy();
-            json_response(401, ['error' => 'Student account is inactive.']);
-        }
-    }
     return $user;
 }
 
