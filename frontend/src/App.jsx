@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import Login from "./components/Login.jsx";
-import Register from "./components/Register.jsx";
 import Layout from "./components/Layout.jsx";
 import Evaluation from "./pages/Evaluation.jsx";
 import Grades from "./pages/Grades.jsx";
@@ -24,7 +23,6 @@ export default function App() {
   const [user, setUser] = useState(null);
   const [page, setPage] = useState(null);
   const [checkingSession, setCheckingSession] = useState(true);
-  const [showRegistration, setShowRegistration] = useState(false);
   const [authError, setAuthError] = useState("");
   const [actionError, setActionError] = useState("");
 
@@ -70,9 +68,7 @@ export default function App() {
     return <main className="loading-screen">Checking your session…</main>;
   }
   if (!user) {
-    return showRegistration
-      ? <Register onLogin={handleLogin} onBackToLogin={() => setShowRegistration(false)} />
-      : <Login onLogin={handleLogin} onRegister={() => setShowRegistration(true)} initialError={authError} />;
+    return <Login onLogin={handleLogin} initialError={authError} />;
   }
 
   const allowedPages = ROLE_PAGES[user.role] ?? [];

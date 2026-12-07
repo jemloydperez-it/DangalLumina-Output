@@ -28,7 +28,7 @@ export default function Grades({ user }) {
   useEffect(() => {
     if (user.role === "registrar") {
       api("students.php")
-        .then((data) => setStudents(data.students.filter((student) => student.is_active)))
+        .then((data) => setStudents(data.students))
         .catch((err) => setError(err.message));
     } else {
       loadGrades(user.student_id);

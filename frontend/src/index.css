@@ -146,6 +146,7 @@ th {
 .btn-danger { background: var(--danger); }
 .reason-list { margin-bottom: 0; padding-left: 22px; color: var(--muted); }
 .reason-list li + li { margin-top: 8px; }
+.pagination { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 20px; }
 
 @media (max-width: 760px) {
   .layout { flex-direction: column; }

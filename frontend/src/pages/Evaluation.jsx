@@ -27,7 +27,7 @@ export default function Evaluation({ user }) {
   useEffect(() => {
     if (user.role === "registrar") {
       api("students.php")
-        .then((data) => setStudents(data.students.filter((student) => student.is_active)))
+        .then((data) => setStudents(data.students))
         .catch((err) => setError(err.message));
     } else {
       evaluate(user.student_id);
