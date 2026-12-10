@@ -66,6 +66,13 @@ export default function Login({ onLogin, initialError = "" }) {
         <button className="btn" type="submit" disabled={loading} style={{ width: "100%" }}>
           {loading ? "Signing in..." : "Log in"}
         </button>
+        <label className="muted demo-accounts-title">DEMO ACCOUNTS:</label>
+        <ul className="demo-accounts">
+          <li>registrar@lcc.edu / password123</li>
+          <li>student1@example.com / password123</li>
+          <li>student2@example.com / password123</li>
+          <li>student3@example.com / password123</li>
+        </ul>
       </form>
     </div>
   );
