@@ -27,3 +27,6 @@ The system automatically calculates each student's General Weighted Average (GWA
 - Only the Registrar can create, view, update, and delete student records, grades, and honors criteria.
 - Students can only view their own grades, computed GWA, and honors eligibility; they cannot modify their grades or other students' records.
 - The system must calculate GWA based on subject units and grades and verify honors eligibility using the Registrar's criteria through PHP API validation.
+
+### Deployment
+The frontend calls the API through `/api`. The Vercel rewrite in `frontend/vercel.json` forwards those requests to the PHP API hosted on InfinityFree; keep its destination aligned with the deployed backend URL. The backend's `frontend_origin` must exactly match the Vercel site origin, without a trailing slash.

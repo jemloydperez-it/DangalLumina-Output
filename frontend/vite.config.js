@@ -6,7 +6,7 @@ export default defineConfig({
   server: {
     proxy: {
       "/api": {
-        target: "http://localhost/it304-3b-perez-jemloyd",
+        target: "http://127.0.0.1/it304-3b-perez-jemloyd",
         changeOrigin: true,
       },
     },
