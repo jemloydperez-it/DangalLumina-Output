@@ -5,9 +5,9 @@
 -- Target: MySQL 8.0+ / MariaDB 10.2+ (phpMyAdmin)
 -- ============================================================
 
-CREATE DATABASE IF NOT EXISTS dangallumina
+CREATE DATABASE IF NOT EXISTS it304_local
   CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE dangallumina;
+USE it304_local;
 
 -- Drop in reverse dependency order so re-importing never fails
 SET FOREIGN_KEY_CHECKS = 0;
@@ -121,14 +121,13 @@ INSERT INTO students (student_number, first_name, last_name, email, status) VALU
   ('2021-00103', 'Ana',   'Reyes',     'ana.reyes@example.com',     'enrolled'),  -- PASSES Magna
   ('2021-00104', 'Pedro', 'Lim',       'pedro.lim@example.com',     'enrolled');  -- No honors (GWA too high)
 
--- Registrar account (placeholder hash: replace with a real password_hash() value)
--- Student accounts (placeholder hashes, same note applies)
+-- Demo accounts use password123. Replace these hashes before deploying.
 INSERT INTO users (username, password_hash, role, student_id) VALUES
-  ('registrar01',              '$2y$10$P1a2ePfQTk8yIRujC6WC3eiNm4h/o7WPJLkpm3il0n9yG.Ka6R0T.', 'registrar', NULL),
-  ('maria.santos@example.com', '$2y$10$P1a2ePfQTk8yIRujC6WC3eiNm4h/o7WPJLkpm3il0n9yG.Ka6R0T.', 'student', 1),
-  ('juan.delacruz@example.com','$2y$10$P1a2ePfQTk8yIRujC6WC3eiNm4h/o7WPJLkpm3il0n9yG.Ka6R0T.', 'student', 2),
-  ('ana.reyes@example.com',    '$2y$10$P1a2ePfQTk8yIRujC6WC3eiNm4h/o7WPJLkpm3il0n9yG.Ka6R0T.', 'student', 3),
-  ('pedro.lim@example.com',    '$2y$10$P1a2ePfQTk8yIRujC6WC3eiNm4h/o7WPJLkpm3il0n9yG.Ka6R0T.', 'student', 4);
+  ('registrar01',      '$2y$10$P1a2ePfQTk8yIRujC6WC3eiNm4h/o7WPJLkpm3il0n9yG.Ka6R0T.', 'registrar', NULL),
+  ('maria.santos',     '$2y$10$P1a2ePfQTk8yIRujC6WC3eiNm4h/o7WPJLkpm3il0n9yG.Ka6R0T.', 'student', 1),
+  ('juan.delacruz',    '$2y$10$P1a2ePfQTk8yIRujC6WC3eiNm4h/o7WPJLkpm3il0n9yG.Ka6R0T.', 'student', 2),
+  ('ana.reyes',        '$2y$10$P1a2ePfQTk8yIRujC6WC3eiNm4h/o7WPJLkpm3il0n9yG.Ka6R0T.', 'student', 3),
+  ('pedro.lim',        '$2y$10$P1a2ePfQTk8yIRujC6WC3eiNm4h/o7WPJLkpm3il0n9yG.Ka6R0T.', 'student', 4);
 
 -- Maria: GWA = 16.25 / 14 = 1.161 (Summa range, worst grade 1.50 <= 1.50) -> PASS
 INSERT INTO grades (student_id, subject, units, grade) VALUES
