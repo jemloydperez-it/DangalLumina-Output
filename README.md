@@ -11,7 +11,7 @@ The LCC Registrar has difficulty computing students' General Weighted Average (G
 |  Registrar | Manage student records, add, view, update, and delete grades, and manage honors criteria. View students' GWA and honors eligibility. |
 | Student | Log in and view only their own grades, GWA, and Latin honors eligibility. Cannot edit grades or student records. |
 
-The Registrar signs in with the fixed `registrar@lcc.edu` account and the demo password `password123`. The password is stored as a hash in local or server configuration, not as plaintext. For local setup, copy `api/config.local.example.php` to `api/config.local.php`; its demo hash accepts that password. Replace the demo hash before deploying. The seeded students can log in using their email addresses (`maria.santos@example.com`, `juan.delacruz@example.com`, `ana.reyes@example.com`, or `pedro.lim@example.com`) and the demo password `password123`. Replace their hashes before deploying. Honors criteria can be edited or deleted but not added from the dashboard.
+The Registrar signs in with the fixed `registrar@lcc.edu` account and the demo password `password123`. The password is stored as a hash in local or server configuration, not as plaintext. For local setup, copy `api/config.local.example.php` to `api/config.local.php`; its demo hash accepts that password. Replace the demo hash before deploying. The seeded students can log in using their email addresses (`student1@example.com`, `student2@example.com`, `student3@example.com`) and the demo password `password123`.
 
 ### Resources (my database tables)
 | Resource | Fields |
