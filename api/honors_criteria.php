@@ -13,12 +13,11 @@ function read_criteria_input(): array {
     }
     $min = validate_grade($in['minimum_gwa'] ?? null);
     $max = validate_grade($in['maximum_gwa'] ?? null);
-    $low = validate_grade($in['lowest_grade_allowed'] ?? null);
     if ($min > $max) {
         json_response(422, ['error' => 'minimum_gwa cannot be higher than maximum_gwa.']);
     }
-    return ['honor_name' => $name, 'minimum_gwa' => $min,
-            'maximum_gwa' => $max, 'lowest_grade_allowed' => $low];
+    return ['honor_name' => $name, 'minimum_gwa' => $min, 'maximum_gwa' => $max,
+            'lowest_grade_allowed' => LATIN_HONORS_MAX_SUBJECT_GRADE];
 }
 
 function assert_unique_honor(PDO $pdo, string $name, ?int $exceptId = null): void {
@@ -34,7 +33,7 @@ switch ($_SERVER['REQUEST_METHOD']) {
     case 'GET':
         require_registrar();
         $rows = $pdo->query(
-            'SELECT criteria_id, honor_name, minimum_gwa, maximum_gwa, lowest_grade_allowed
+            'SELECT criteria_id, honor_name, minimum_gwa, maximum_gwa
              FROM honors_criteria ORDER BY minimum_gwa'
         )->fetchAll();
         json_response(200, ['honors_criteria' => $rows]);

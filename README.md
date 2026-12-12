@@ -21,7 +21,7 @@ The Registrar signs in with the fixed `registrar@lcc.edu` account and the demo p
 | Honors Criteria | criteria_id, honor_name, minimum_gwa, maximum_gwa, lowest_grade_allowed |
 
 ### Key feature
-The system automatically calculates each student's General Weighted Average (GWA) using the subject units and grades, then determines the Latin honor they qualify for based on the registered honors criteria. It also identifies and displays the reason for disqualification, such as having a grade lower than the minimum allowed. These computations and eligibility checks must be enforced in PHP to prevent students from manipulating results through the React frontend.
+The system automatically calculates each student's General Weighted Average (GWA) using the subject units and grades, then determines the Latin honor they qualify for based on the registered honors criteria. A subject grade above 2.0 disqualifies a student from all Latin honors. The system also identifies and displays the reason for disqualification. These computations and eligibility checks must be enforced in PHP to prevent students from manipulating results through the React frontend.
 
 ### Rules (who can do what)
 - Only the Registrar can create, view, update, and delete student records, grades, and honors criteria.

@@ -5,7 +5,6 @@ const EMPTY = {
   honor_name: "",
   minimum_gwa: "",
   maximum_gwa: "",
-  lowest_grade_allowed: "",
 };
 
 export default function HonorsCriteria() {
@@ -35,7 +34,6 @@ export default function HonorsCriteria() {
       honor_name: form.honor_name,
       minimum_gwa: Number(form.minimum_gwa),
       maximum_gwa: Number(form.maximum_gwa),
-      lowest_grade_allowed: Number(form.lowest_grade_allowed),
     };
 
     try {
@@ -52,9 +50,8 @@ export default function HonorsCriteria() {
     setEditingId(item.criteria_id);
     setForm({
       honor_name: item.honor_name,
-      minimum_gwa: String(item.minimum_gwa),
-      maximum_gwa: String(item.maximum_gwa),
-      lowest_grade_allowed: String(item.lowest_grade_allowed),
+      minimum_gwa: Number(item.minimum_gwa).toFixed(1),
+      maximum_gwa: Number(item.maximum_gwa).toFixed(1),
     });
   }
 
@@ -84,13 +81,13 @@ export default function HonorsCriteria() {
     <>
       <div className="topbar"><h1>Honors criteria</h1></div>
       {error && <div className="error" role="alert">{error}</div>}
+      <p className="muted">A subject grade above 2.0 disqualifies a student from all Latin honors.</p>
 
       {editingId && (
         <form className="card form-row" onSubmit={save}>
           <input className="input" placeholder="Honor name" value={form.honor_name} onChange={set("honor_name")} required />
-          <input className="input" type="number" min="1" max="5" step="0.01" placeholder="Best GWA" value={form.minimum_gwa} onChange={set("minimum_gwa")} required />
-          <input className="input" type="number" min="1" max="5" step="0.01" placeholder="Maximum GWA" value={form.maximum_gwa} onChange={set("maximum_gwa")} required />
-          <input className="input" type="number" min="1" max="5" step="0.01" placeholder="Lowest grade allowed" value={form.lowest_grade_allowed} onChange={set("lowest_grade_allowed")} required />
+          <input className="input" type="number" min="1" max="5" step="0.1" placeholder="Best GWA" value={form.minimum_gwa} onChange={set("minimum_gwa")} required />
+          <input className="input" type="number" min="1" max="5" step="0.1" placeholder="Maximum GWA" value={form.maximum_gwa} onChange={set("maximum_gwa")} required />
           <button className="btn" type="submit">Save criteria</button>
           <button className="btn btn-outline" type="button" onClick={cancelEdit}>Cancel</button>
         </form>
@@ -99,21 +96,20 @@ export default function HonorsCriteria() {
       <div className="card table-wrap">
         <table>
           <thead>
-            <tr><th>Honor</th><th>GWA range</th><th>Lowest grade allowed</th><th>Actions</th></tr>
+            <tr><th>Honor</th><th>GWA range</th><th>Actions</th></tr>
           </thead>
           <tbody>
             {criteria.map((item) => (
               <tr key={item.criteria_id}> 
                 <td>{item.honor_name}</td>
-                <td>{Number(item.minimum_gwa).toFixed(2)} – {Number(item.maximum_gwa).toFixed(2)}</td>
-                <td>{Number(item.lowest_grade_allowed).toFixed(2)}</td>
+                <td>{Number(item.minimum_gwa).toFixed(1)} – {Number(item.maximum_gwa).toFixed(1)}</td>
                 <td className="table-actions">
                   <button className="btn btn-outline" type="button" onClick={() => edit(item)}>Edit</button>
                   <button className="btn btn-danger" type="button" onClick={() => remove(item)}>Delete</button>
                 </td>
               </tr>
             ))}
-            {criteria.length === 0 && <tr><td colSpan="4" className="muted">No honors criteria are configured.</td></tr>}
+            {criteria.length === 0 && <tr><td colSpan="3" className="muted">No honors criteria are configured.</td></tr>}
           </tbody>
         </table>
       </div>

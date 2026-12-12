@@ -68,11 +68,11 @@ export default function Evaluation({ user }) {
           <div className="stat-grid">
             <div className="card stat">
               <div className="label">General Weighted Average</div>
-              <div className="value">{Number(evaluation.gwa).toFixed(2)}</div>
+              <div className="value">{Number(evaluation.gwa).toFixed(1)}</div>
             </div>
             <div className="card stat">
               <div className="label">Honors</div>
-              <div className="value">{evaluation.honor ?? "None"}</div>
+              <div className="value">{evaluation.honor ?? "Not Earned"}</div>
             </div>
             <div className="card stat">
               <div className="label">Eligibility</div>

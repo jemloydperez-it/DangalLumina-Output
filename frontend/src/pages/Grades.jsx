@@ -63,7 +63,7 @@ export default function Grades({ user }) {
     setForm({
       subject: grade.subject,
       units: String(grade.units),
-      grade: String(grade.grade),
+      grade: Number(grade.grade).toFixed(1),
     });
   }
 
@@ -113,7 +113,7 @@ export default function Grades({ user }) {
           <form className="card form-row" onSubmit={save}>
             <input className="input" placeholder="Subject" value={form.subject} onChange={set("subject")} required />
             <input className="input" type="number" min="1" step="1" placeholder="Units" value={form.units} onChange={set("units")} required />
-            <input className="input" type="number" min="1" max="5" step="0.01" placeholder="Grade (1.00–5.00)" value={form.grade} onChange={set("grade")} required />
+            <input className="input" type="number" min="1" max="5" step="0.1" placeholder="Grade (1.0–5.0)" value={form.grade} onChange={set("grade")} required />
             <button className="btn" type="submit">{editingId ? "Save grade" : "Add grade"}</button>
             {editingId && <button className="btn btn-outline" type="button" onClick={cancelEdit}>Cancel</button>}
           </form>
@@ -131,7 +131,7 @@ export default function Grades({ user }) {
                   <tr key={grade.grade_id}>
                     <td>{grade.subject}</td>
                     <td>{grade.units}</td>
-                    <td><span className={`badge ${Number(grade.grade) <= 3 ? "success" : "danger"}`}>{Number(grade.grade).toFixed(2)}</span></td>
+                    <td><span className={`badge ${Number(grade.grade) <= 3 ? "success" : "danger"}`}>{Number(grade.grade).toFixed(1)}</span></td>
                     {isRegistrar && (
                       <td className="table-actions">
                         <button className="btn btn-outline" type="button" onClick={() => edit(grade)}>Edit</button>

@@ -3,16 +3,22 @@ declare(strict_types=1);
 require_once __DIR__ . '/_db.php';
 
 // Helper: all grading rules live here. Never called directly.
-// Scale: 1.00 is the best grade, 5.00 is failing.
+// Scale: 1.0 is the best grade, 5.0 is failing.
 
-const GRADE_BEST = 1.00;
-const GRADE_FAIL = 5.00;
+const GRADE_BEST = 1.0;
+const GRADE_FAIL = 5.0;
+const LATIN_HONORS_MAX_SUBJECT_GRADE = 2.0;
 
 function validate_grade(mixed $grade): float {
-    if (!is_numeric($grade) || $grade < GRADE_BEST || $grade > GRADE_FAIL) {
-        json_response(422, ['error' => 'Grade must be a number from 1.00 to 5.00.']);
+    if (!is_numeric($grade)) {
+        json_response(422, ['error' => 'Grade must be a number from 1.0 to 5.0 with at most one decimal place.']);
     }
-    return round((float)$grade, 2);
+    $value = (float)$grade;
+    if (!is_finite($value) || $value < GRADE_BEST || $value > GRADE_FAIL
+        || abs($value * 10 - round($value * 10)) > 0.0000001) {
+        json_response(422, ['error' => 'Grade must be a number from 1.0 to 5.0 with at most one decimal place.']);
+    }
+    return round($value, 1);
 }
 
 function validate_units(mixed $units): int {
@@ -40,7 +46,7 @@ function compute_gwa(array $grades): float {
         $totalUnits += (int)$g['units'];
         $weighted   += (int)$g['units'] * (float)$g['grade'];
     }
-    return $totalUnits > 0 ? round($weighted / $totalUnits, 2) : 0.0;
+    return $totalUnits > 0 ? round($weighted / $totalUnits, 1) : 0.0;
 }
 
 // Returns the highest honor the student qualifies for, or the reasons they do not.
@@ -56,32 +62,65 @@ function evaluate_honors(array $grades, array $criteria): array {
 
     $gwa = compute_gwa($grades);
 
-    // Check the highest honor first (lowest minimum GWA).
-    usort($criteria, fn($a, $b) => (float)$a['minimum_gwa'] <=> (float)$b['minimum_gwa']);
+    $honorOrder = ['Summa Cum Laude', 'Magna Cum Laude', 'Cum Laude'];
+    $orderedCriteria = [];
+    foreach ($honorOrder as $honorName) {
+        foreach ($criteria as $criterion) {
+            if (strcasecmp(trim((string)$criterion['honor_name']), $honorName) === 0) {
+                $orderedCriteria[] = $criterion;
+                break;
+            }
+        }
+    }
 
-    $failures = [];
-    foreach ($criteria as $c) {
-        $min     = (float)$c['minimum_gwa'];
-        $max     = (float)$c['maximum_gwa'];
-        $lowest  = (float)$c['lowest_grade_allowed'];
+    if (count($orderedCriteria) === 0) {
+        return [
+            'gwa' => $gwa,
+            'honor' => null,
+            'eligible' => false,
+            'reasons' => ['The Registrar has not configured Summa Cum Laude, Magna Cum Laude, or Cum Laude criteria.'],
+        ];
+    }
+
+    $reasonsForCriterion = static function (array $criterion) use ($gwa, $grades): array {
+        $min = (float)$criterion['minimum_gwa'];
+        $max = (float)$criterion['maximum_gwa'];
+        $lowest = LATIN_HONORS_MAX_SUBJECT_GRADE;
         $reasons = [];
 
         if ($gwa < $min || $gwa > $max) {
-            $reasons[] = "Your GWA of $gwa is outside the range $min to $max for {$c['honor_name']}.";
+            $gwaDisplay = number_format($gwa, 1, '.', '');
+            $minDisplay = number_format($min, 1, '.', '');
+            $maxDisplay = number_format($max, 1, '.', '');
+            $reasons[] = "Your GWA is equal to $gwaDisplay, which is outside the range of $minDisplay to $maxDisplay to qualify for {$criterion['honor_name']}.";
         }
-        foreach ($grades as $g) {
-            if ((float)$g['grade'] > $lowest) {
-                $reasons[] = "{$g['subject']} has a grade of {$g['grade']}, which is lower than the minimum allowed ($lowest) for {$c['honor_name']}.";
+        foreach ($grades as $grade) {
+            if ((float)$grade['grade'] > $lowest) {
+                $gradeDisplay = number_format((float)$grade['grade'], 1, '.', '');
+                $lowestDisplay = number_format($lowest, 1, '.', '');
+                $reasons[] = "Your {$grade['subject']} subject has a grade of $gradeDisplay, which exceeds the lowest grade allowed $lowestDisplay to qualify for Latin Honors.";
             }
         }
+        return $reasons;
+    };
 
+    $bestReasons = null;
+    $closestRangeDistance = INF;
+    foreach ($orderedCriteria as $criterion) {
+        $reasons = $reasonsForCriterion($criterion);
         if (count($reasons) === 0) {
-            return ['gwa' => $gwa, 'honor' => $c['honor_name'], 'eligible' => true, 'reasons' => []];
+            return ['gwa' => $gwa, 'honor' => $criterion['honor_name'], 'eligible' => true, 'reasons' => []];
         }
-        $failures[] = $reasons;
+
+        $min = (float)$criterion['minimum_gwa'];
+        $max = (float)$criterion['maximum_gwa'];
+        $rangeDistance = $gwa < $min ? $min - $gwa : ($gwa > $max ? $gwa - $max : 0.0);
+        if ($rangeDistance < $closestRangeDistance
+            || ($rangeDistance === $closestRangeDistance && count($reasons) < count($bestReasons ?? []))) {
+            $closestRangeDistance = $rangeDistance;
+            $bestReasons = $reasons;
+        }
     }
 
-    // Not eligible for any honor: show the reasons from the closest criterion.
-    usort($failures, fn($a, $b) => count($a) <=> count($b));
-    return ['gwa' => $gwa, 'honor' => null, 'eligible' => false, 'reasons' => $failures[0]];
+    return ['gwa' => $gwa, 'honor' => null, 'eligible' => false, 'reasons' => $bestReasons];
 }

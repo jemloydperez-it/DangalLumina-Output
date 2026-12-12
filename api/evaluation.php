@@ -25,7 +25,7 @@ $g->execute([$studentId]);
 $grades = $g->fetchAll();
 
 $criteriaStmt = $pdo->prepare(
-    'SELECT honor_name, minimum_gwa, maximum_gwa, lowest_grade_allowed
+    'SELECT honor_name, minimum_gwa, maximum_gwa
      FROM honors_criteria WHERE status = ? ORDER BY minimum_gwa'
 );
 $criteriaStmt->execute(['active']);
