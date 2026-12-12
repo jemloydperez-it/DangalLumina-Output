@@ -1,6 +1,25 @@
 import { useState } from "react";
 import { api } from "../api.js";
 
+const DEMO_ACCOUNTS = [
+  {
+    role: "Administrator",
+    icon: "★",
+    accounts: [
+      { identifier: "registrar@lcc.edu", password: "password123" },
+    ],
+  },
+  {
+    role: "Student",
+    icon: "✎",
+    accounts: [
+      { identifier: "student1@example.com", password: "password123" },
+      { identifier: "student2@example.com", password: "password123" },
+      { identifier: "student3@example.com", password: "password123" },
+    ],
+  },
+];
+
 export default function Login({ onLogin, initialError = "" }) {
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
@@ -22,6 +41,12 @@ export default function Login({ onLogin, initialError = "" }) {
     } finally {
       setLoading(false);
     }
+  }
+
+  function autofillAccount(account) {
+    setIdentifier(account.identifier);
+    setPassword(account.password);
+    setError("");
   }
 
   return (
@@ -66,13 +91,35 @@ export default function Login({ onLogin, initialError = "" }) {
         <button className="btn" type="submit" disabled={loading} style={{ width: "100%" }}>
           {loading ? "Signing in..." : "Log in"}
         </button>
-        <label className="muted demo-accounts-title">DEMO ACCOUNTS:</label>
-        <ul className="demo-accounts">
-          <li>registrar@lcc.edu / password123</li>
-          <li>student1@example.com / password123</li>
-          <li>student2@example.com / password123</li>
-          <li>student3@example.com / password123</li>
-        </ul>
+
+        <section className="demo-accounts" aria-label="Demo accounts">
+          <div className="demo-accounts-heading">
+            <h3>DEMO ACCOUNTS</h3>
+            <span>Click to autofill</span>
+          </div>
+          {DEMO_ACCOUNTS.map(({ role, icon, accounts }) => (
+            <div className="demo-account-group" key={role}>
+              <h4 className="demo-account-role">
+                <span className="demo-account-icon" aria-hidden="true">{icon}</span>
+                {role}
+              </h4>
+              <div className="demo-account-list">
+                {accounts.map((account) => (
+                  <button
+                    className="demo-account"
+                    key={account.identifier}
+                    type="button"
+                    onClick={() => autofillAccount(account)}
+                    aria-label={`Autofill ${role.toLowerCase()} account ${account.identifier}`}
+                  >
+                    <strong>{account.identifier}</strong>
+                    <span>{account.password}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </section>
       </form>
     </div>
   );

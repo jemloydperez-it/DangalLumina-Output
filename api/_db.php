@@ -6,7 +6,7 @@ declare(strict_types=1);
 function config(): array {
     static $cfg = null;
     if ($cfg === null) {
-        $serverPath = __DIR__ . '/../../config.php';
+        $serverPath = __DIR__ . '/../../config.local.php';
         $localPath = __DIR__ . '/config.local.php';
         if (is_file($serverPath)) {
             $cfg = require $serverPath;
