@@ -6,6 +6,7 @@ const EMPTY = { subject: "", units: "", grade: "" };
 export default function Grades({ user }) {
   const [students, setStudents] = useState([]);
   const [studentId, setStudentId] = useState("");
+  const [search, setSearch] = useState("");
   const [grades, setGrades] = useState([]);
   const [form, setForm] = useState(EMPTY);
   const [error, setError] = useState("");
@@ -83,8 +84,32 @@ export default function Grades({ user }) {
     setForm(EMPTY);
   }
 
+  function searchStudents(value) {
+    setSearch(value);
+    if (studentId) {
+      setStudentId("");
+      setGrades([]);
+      setEditingId(null);
+      setForm(EMPTY);
+    }
+  }
+
+  function backToStudentList() {
+    setStudentId("");
+    setGrades([]);
+    setEditingId(null);
+    setForm(EMPTY);
+  }
+
   const set = (key) => (e) => setForm({ ...form, [key]: e.target.value });
   const isRegistrar = user.role === "registrar";
+  const normalizedSearch = search.trim().toLowerCase();
+  const filteredStudents = students.filter((student) =>
+    `${student.first_name} ${student.last_name}`.toLowerCase().includes(normalizedSearch)
+  );
+  const displayedStudents = studentId
+    ? students.filter((student) => String(student.student_id) === studentId)
+    : filteredStudents;
 
   return (
     <>
@@ -96,15 +121,38 @@ export default function Grades({ user }) {
 
       {isRegistrar && (
         <div className="card">
-          <label className="muted" htmlFor="grade-student">Select student</label>
-          <select id="grade-student" value={studentId} onChange={(e) => loadGrades(e.target.value)} style={{ marginTop: 6 }}>
-            <option value="">-- Choose a student --</option>
-            {students.map((student) => (
-              <option key={student.student_id} value={student.student_id}>
-                {student.student_number} · {student.first_name} {student.last_name}
-              </option>
+          <input
+            className="input"
+            type="search"
+            placeholder="Search students..."
+            aria-label="Search students"
+            value={search}
+            onChange={(e) => searchStudents(e.target.value)}
+          />
+        </div>
+      )}
+
+      {isRegistrar && (
+        <div className="card">
+          <div className="student-search-results" aria-label="Students">
+            {displayedStudents.map((student) => (
+              <button
+                className={`student-search-option${studentId === String(student.student_id) ? " selected" : ""}`}
+                key={student.student_id}
+                type="button"
+                aria-pressed={studentId === String(student.student_id)}
+                onClick={() => loadGrades(student.student_id)}
+              >
+                {student.first_name} {student.last_name}
+              </button>
             ))}
-          </select>
+            {displayedStudents.length === 0 && <p className="muted">No students found.</p>}
+            {studentId && (
+              <button className="btn btn-outline" type="button" onClick={backToStudentList}>
+                Back to student list
+              </button>
+            )}
+          </div>
         </div>
       )}
 
