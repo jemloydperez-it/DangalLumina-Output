@@ -52,7 +52,7 @@ export default function Login({ onLogin, initialError = "" }) {
   return (
     <div className="login-wrap">
       <form className="card login-card" onSubmit={submit}>
-        <h2>DangalLumina</h2>
+        <h2>Dangal Lumina</h2>
         <p className="muted" style={{ marginTop: 0 }}>
           Academic Honors Evaluator · LCC Registrar
         </p>
@@ -95,7 +95,7 @@ export default function Login({ onLogin, initialError = "" }) {
         <section className="demo-accounts" aria-label="Demo accounts">
           <div className="demo-accounts-heading">
             <h3>DEMO ACCOUNTS</h3>
-            <span>Click to autofill</span>
+            <span>Click to autofill for demonstration purposes</span>
           </div>
           {DEMO_ACCOUNTS.map(({ role, icon, accounts }) => (
             <div className="demo-account-group" key={role}>

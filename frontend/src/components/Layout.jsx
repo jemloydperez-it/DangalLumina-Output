@@ -19,7 +19,7 @@ export default function Layout({
   return (
     <div className="layout">
       <aside className="sidebar">
-        <div className="brand">DangalLumina</div>
+        <div className="brand">Dangal Lumina</div>
 
         {allowedPages.map((key) => (
           <button
@@ -28,7 +28,7 @@ export default function Layout({
             onClick={() => onNavigate(key)}
             aria-current={page === key ? "page" : undefined}
           >
-            {user.role === "student" && key === "grades" ? "My grades" : LABELS[key]}
+            {user.role === "student" && key === "grades" ? "My Grades" : LABELS[key]}
           </button>
         ))}
 

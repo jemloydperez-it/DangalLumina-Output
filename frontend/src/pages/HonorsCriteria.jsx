@@ -79,9 +79,9 @@ export default function HonorsCriteria() {
 
   return (
     <>
-      <div className="topbar"><h1>Honors criteria</h1></div>
+      <div className="topbar"><h1>Honors Criteria</h1></div>
       {error && <div className="error" role="alert">{error}</div>}
-      <p className="muted">A subject grade above 2.0 disqualifies a student from all Latin honors.</p>
+      <p className="muted">A subject grade above 2.0 disqualifies a student from all Latin Honors.</p>
 
       {editingId && (
         <form className="card form-row" onSubmit={save}>

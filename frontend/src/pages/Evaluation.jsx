@@ -40,7 +40,7 @@ export default function Evaluation({ user }) {
   return (
     <>
       <div className="topbar">
-        <h1>{isRegistrar ? "Student honors evaluation" : "My honors evaluation"}</h1>
+        <h1>{isRegistrar ? "Student Honors Evaluation" : "My Honors Evaluation"}</h1>
       </div>
 
       {error && <div className="error">{error}</div>}

@@ -89,7 +89,7 @@ export default function Grades({ user }) {
   return (
     <>
       <div className="topbar">
-        <h1>{isRegistrar ? "Manage grades" : "My grades"}</h1>
+        <h1>{isRegistrar ? "Manage Grades" : "My Grades"}</h1>
       </div>
 
       {error && <div className="error">{error}</div>}
